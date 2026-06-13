@@ -1,0 +1,512 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DSA Tracker — Piyush</title>
+<style>
+:root {
+  --bg: #0F0F13;
+  --surface: #1A1A24;
+  --card: #20202E;
+  --border: #2E2E42;
+  --text: #F0EFF8;
+  --sub: #7B7A96;
+  --muted: #3E3E56;
+  --purple: #7C6FCD;
+  --purple-dim: #2D2847;
+  --green: #4ADE80;
+  --green-dim: #14291E;
+  --amber: #FBBF24;
+  --amber-dim: #2C2008;
+  --red: #F87171;
+  --red-dim: #2C1010;
+  --teal: #34D399;
+  --teal-dim: #0D2520;
+  --blue: #60A5FA;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--text);font-family:-apple-system,'Segoe UI',sans-serif;font-size:14px;min-height:100vh;padding:28px 24px;max-width:1200px;margin:0 auto}
+
+/* HEADER */
+.header{margin-bottom:24px}
+.header h1{font-size:22px;font-weight:700;letter-spacing:-.3px;color:var(--text)}
+.header p{font-size:13px;color:var(--sub);margin-top:3px}
+
+/* STATS */
+.stats{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-bottom:20px}
+.stat{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:12px 14px}
+.stat-n{font-size:22px;font-weight:700;line-height:1}
+.stat-l{font-size:11px;color:var(--sub);margin-top:3px;letter-spacing:.3px;text-transform:uppercase}
+.n-purple{color:var(--purple)}
+.n-teal{color:var(--teal)}
+.n-amber{color:var(--amber)}
+.n-red{color:var(--red)}
+.n-green{color:var(--green)}
+
+/* PROGRESS */
+.prog-row{display:flex;justify-content:space-between;font-size:12px;color:var(--sub);margin-bottom:6px}
+.prog-wrap{background:var(--muted);border-radius:99px;height:6px;margin-bottom:20px;overflow:hidden}
+.prog-bar{height:6px;border-radius:99px;background:linear-gradient(90deg,var(--purple),#A78BFA);transition:width .5s ease}
+
+/* WEEK PILLS */
+.week-row{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:16px;align-items:center}
+.week-label{font-size:11px;color:var(--sub);text-transform:uppercase;letter-spacing:.5px;margin-right:4px}
+.wpill{padding:5px 13px;border-radius:99px;border:1px solid var(--border);background:transparent;color:var(--sub);font-size:12px;cursor:pointer;transition:all .15s;white-space:nowrap}
+.wpill:hover{border-color:var(--purple);color:var(--purple)}
+.wpill.active{background:var(--purple);border-color:var(--purple);color:#fff;font-weight:600}
+.phase-divider{font-size:10px;color:var(--muted);padding:0 4px}
+
+/* TOOLBAR */
+.toolbar{display:flex;gap:8px;margin-bottom:14px;flex-wrap:wrap;align-items:center}
+.search{flex:1;min-width:160px;background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:8px 12px;font-size:13px;color:var(--text);outline:none}
+.search:focus{border-color:var(--purple)}
+.search::placeholder{color:var(--sub)}
+select.filt{background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:8px 10px;font-size:12px;color:var(--sub);outline:none;cursor:pointer}
+select.filt:focus{border-color:var(--purple)}
+.btn{padding:8px 16px;border-radius:8px;border:none;cursor:pointer;font-size:13px;font-weight:600;transition:all .15s}
+.btn-add{background:var(--purple);color:#fff}
+.btn-add:hover{background:#6C5FBC}
+.btn-csv{background:var(--surface);color:var(--sub);border:1px solid var(--border)}
+.btn-csv:hover{color:var(--text);border-color:var(--sub)}
+
+/* TABLE */
+.tbl-wrap{overflow-x:auto;border-radius:12px;border:1px solid var(--border)}
+table{width:100%;border-collapse:collapse;min-width:860px}
+thead th{background:var(--surface);padding:10px 12px;text-align:left;font-size:10px;font-weight:700;color:var(--sub);text-transform:uppercase;letter-spacing:.6px;border-bottom:1px solid var(--border);white-space:nowrap}
+tbody tr{border-bottom:1px solid var(--border);transition:background .1s}
+tbody tr:last-child{border-bottom:none}
+tbody tr:hover{background:rgba(124,111,205,.04)}
+tbody tr.confirming{background:rgba(248,113,113,.07)}
+tbody td{padding:9px 12px;font-size:13px;vertical-align:middle}
+td input,td select{width:100%;background:transparent;border:none;color:var(--text);font-size:13px;font-family:inherit;outline:none;cursor:pointer}
+td input:focus,td select:focus{background:var(--purple-dim);border-radius:4px;padding:2px 5px}
+td select option{background:var(--card);color:var(--text)}
+td input::placeholder{color:var(--muted)}
+
+/* BADGES */
+.badge{display:inline-block;padding:2px 8px;border-radius:99px;font-size:11px;font-weight:600}
+.b-E{background:var(--teal-dim);color:var(--teal)}
+.b-M{background:var(--amber-dim);color:var(--amber)}
+.b-H{background:var(--red-dim);color:var(--red)}
+.b-ph1{background:var(--purple-dim);color:var(--purple)}
+.b-ph2{background:var(--teal-dim);color:var(--teal)}
+.b-ph3{background:var(--amber-dim);color:var(--amber)}
+.b-ph4{background:var(--red-dim);color:var(--red)}
+.pat-tag{display:inline-block;padding:2px 7px;border-radius:5px;font-size:10px;background:var(--purple-dim);color:var(--purple);font-weight:500;margin-top:3px}
+
+/* RESOLVE */
+.rbadge{display:inline-block;padding:3px 10px;border-radius:99px;font-size:11px;font-weight:600;cursor:pointer;user-select:none;transition:all .15s;white-space:nowrap}
+.r-No{background:var(--surface);color:var(--sub);border:1px solid var(--border)}
+.r-Pending{background:var(--amber-dim);color:var(--amber);border:1px solid #4a3000}
+.r-Yes{background:var(--green-dim);color:var(--green);border:1px solid #0d3d1a}
+
+/* DELETE BTN */
+.del{background:none;border:none;color:var(--muted);cursor:pointer;font-size:18px;width:28px;height:28px;display:flex;align-items:center;justify-content:center;border-radius:6px;transition:all .15s}
+.del:hover{color:var(--red);background:var(--red-dim)}
+.del.ask{color:var(--red);background:var(--red-dim);font-size:11px;font-weight:700;width:auto;padding:0 8px}
+
+/* LC LINK */
+.lc-link{color:var(--purple);font-weight:700;text-decoration:none;font-size:13px}
+.lc-link:hover{color:#A78BFA}
+
+/* MODAL */
+.modal-backdrop{display:none;position:fixed;inset:0;background:rgba(0,0,0,.7);z-index:100;align-items:center;justify-content:center}
+.modal-backdrop.open{display:flex}
+.modal{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:24px;width:480px;max-width:95vw}
+.modal h2{font-size:16px;font-weight:700;margin-bottom:18px;color:var(--text)}
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:18px}
+.form-full{grid-column:1/-1}
+.field label{display:block;font-size:11px;color:var(--sub);text-transform:uppercase;letter-spacing:.5px;margin-bottom:5px}
+.field input,.field select,.field textarea{width:100%;background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:9px 11px;font-size:13px;color:var(--text);font-family:inherit;outline:none}
+.field input:focus,.field select:focus,.field textarea:focus{border-color:var(--purple)}
+.field select option{background:var(--card)}
+.modal-btns{display:flex;gap:8px;justify-content:flex-end}
+.btn-cancel{background:var(--surface);color:var(--sub);border:1px solid var(--border);padding:8px 16px;border-radius:8px;cursor:pointer;font-size:13px}
+.btn-save{background:var(--purple);color:#fff;border:none;padding:8px 20px;border-radius:8px;cursor:pointer;font-size:13px;font-weight:600}
+.btn-save:hover{background:#6C5FBC}
+
+/* EMPTY */
+.empty{text-align:center;padding:40px;color:var(--sub);font-size:13px}
+
+@media(max-width:600px){
+  .stats{grid-template-columns:repeat(3,1fr)}
+  .stat-n{font-size:18px}
+  body{padding:16px 12px}
+}
+</style>
+</head>
+<body>
+
+<div class="header">
+  <h1>DSA Tracker</h1>
+  <p>Piyush Waghjale &nbsp;·&nbsp; LeetCode &nbsp;·&nbsp; 60 min/day &nbsp;·&nbsp; 14 weeks · 79 problems</p>
+</div>
+
+<div class="prog-row"><span id="prog-txt">0 / 79 solved</span><span id="prog-pct">0%</span></div>
+<div class="prog-wrap"><div class="prog-bar" id="prog-bar" style="width:0%"></div></div>
+
+<div class="stats">
+  <div class="stat"><div class="stat-n n-purple" id="s-total">0/79</div><div class="stat-l">Solved</div></div>
+  <div class="stat"><div class="stat-n n-teal" id="s-easy">0</div><div class="stat-l">Easy</div></div>
+  <div class="stat"><div class="stat-n n-amber" id="s-med">0</div><div class="stat-l">Medium</div></div>
+  <div class="stat"><div class="stat-n n-red" id="s-hard">0</div><div class="stat-l">Hard</div></div>
+  <div class="stat"><div class="stat-n n-green" id="s-re">0</div><div class="stat-l">Re-solved</div></div>
+</div>
+
+<div class="week-row">
+  <span class="week-label">Week</span>
+  <button class="wpill active" onclick="setWeek('all',this)">All</button>
+  <span class="phase-divider">— P1 —</span>
+  <button class="wpill" onclick="setWeek(1,this)">1</button>
+  <button class="wpill" onclick="setWeek(2,this)">2</button>
+  <button class="wpill" onclick="setWeek(3,this)">3</button>
+  <span class="phase-divider">— P2 —</span>
+  <button class="wpill" onclick="setWeek(4,this)">4</button>
+  <button class="wpill" onclick="setWeek(5,this)">5</button>
+  <button class="wpill" onclick="setWeek(6,this)">6</button>
+  <span class="phase-divider">— P3 —</span>
+  <button class="wpill" onclick="setWeek(7,this)">7</button>
+  <button class="wpill" onclick="setWeek(8,this)">8</button>
+  <button class="wpill" onclick="setWeek(9,this)">9</button>
+  <button class="wpill" onclick="setWeek(10,this)">10</button>
+  <button class="wpill" onclick="setWeek(11,this)">11</button>
+  <span class="phase-divider">— P4 —</span>
+  <button class="wpill" onclick="setWeek(12,this)">12</button>
+  <button class="wpill" onclick="setWeek(13,this)">13</button>
+  <button class="wpill" onclick="setWeek(14,this)">14</button>
+</div>
+
+<div class="toolbar">
+  <input class="search" id="search" placeholder="Search problem, pattern..." oninput="render()">
+  <select class="filt" id="f-diff" onchange="render()">
+    <option value="">All difficulty</option>
+    <option value="E">Easy</option>
+    <option value="M">Medium</option>
+    <option value="H">Hard</option>
+  </select>
+  <select class="filt" id="f-res" onchange="render()">
+    <option value="">All status</option>
+    <option value="Yes">Re-solved ✓</option>
+    <option value="Pending">Pending ⏳</option>
+    <option value="No">Not yet</option>
+  </select>
+  <button class="btn btn-add" onclick="openModal()">+ Add problem</button>
+  <button class="btn btn-csv" onclick="exportCSV()">Export CSV</button>
+</div>
+
+<div class="tbl-wrap">
+<table>
+  <thead>
+    <tr>
+      <th>#</th>
+      <th>Phase · Week</th>
+      <th>LC #</th>
+      <th>Problem</th>
+      <th>Difficulty</th>
+      <th>Date solved</th>
+      <th>Time (min)</th>
+      <th>Pattern</th>
+      <th>Notes / Key insight</th>
+      <th>Re-solve</th>
+      <th></th>
+    </tr>
+  </thead>
+  <tbody id="tbody"></tbody>
+</table>
+</div>
+
+<!-- ADD MODAL -->
+<div class="modal-backdrop" id="modal">
+  <div class="modal">
+    <h2>Add problem</h2>
+    <div class="form-grid">
+      <div class="field"><label>Week</label>
+        <select id="m-week">
+          <option value="1">Week 1 (Phase 1)</option><option value="2">Week 2 (Phase 1)</option><option value="3">Week 3 (Phase 1)</option>
+          <option value="4">Week 4 (Phase 2)</option><option value="5">Week 5 (Phase 2)</option><option value="6">Week 6 (Phase 2)</option>
+          <option value="7">Week 7 (Phase 3)</option><option value="8">Week 8 (Phase 3)</option><option value="9">Week 9 (Phase 3)</option>
+          <option value="10">Week 10 (Phase 3)</option><option value="11">Week 11 (Phase 3)</option>
+          <option value="12">Week 12 (Phase 4)</option><option value="13">Week 13 (Phase 4)</option><option value="14">Week 14 (Phase 4)</option>
+        </select>
+      </div>
+      <div class="field"><label>LC #</label><input id="m-lc" type="text" placeholder="e.g. 1"></div>
+      <div class="field form-full"><label>Problem name</label><input id="m-name" type="text" placeholder="e.g. Two Sum"></div>
+      <div class="field"><label>Difficulty</label>
+        <select id="m-diff">
+          <option value="E">Easy</option><option value="M" selected>Medium</option><option value="H">Hard</option>
+        </select>
+      </div>
+      <div class="field"><label>Pattern</label>
+        <select id="m-pat">
+          <option>Two Pointers</option><option>Sliding Window</option><option>HashMap/Set</option>
+          <option>Fast & Slow Pointer</option><option>BFS</option><option>DFS/Backtracking</option>
+          <option>Binary Search</option><option>Dynamic Programming</option><option>Monotonic Stack</option>
+          <option>Heap</option><option>Tree Traversal</option><option>Graph</option><option>Greedy</option><option>Trie</option><option>Other</option>
+        </select>
+      </div>
+      <div class="field"><label>Date solved</label><input id="m-date" type="date"></div>
+      <div class="field"><label>Time taken (min)</label><input id="m-time" type="number" placeholder="e.g. 25" min="1" max="120"></div>
+      <div class="field form-full"><label>Notes / Key insight</label><input id="m-notes" type="text" placeholder="One line — what made this click?"></div>
+    </div>
+    <div class="modal-btns">
+      <button class="btn-cancel" onclick="closeModal()">Cancel</button>
+      <button class="btn-save" onclick="saveModal()">Add problem</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const VER = 'v6_stable';
+if(localStorage.getItem('dsa_ver') !== VER){ localStorage.removeItem('dsa_rows'); localStorage.setItem('dsa_ver', VER); }
+
+const PROBS = [
+  {lc:'1',name:'Two Sum',diff:'E',pat:'HashMap/Set',w:1,ph:1},
+  {lc:'217',name:'Contains Duplicate',diff:'E',pat:'HashMap/Set',w:1,ph:1},
+  {lc:'121',name:'Best Time to Buy and Sell Stock',diff:'E',pat:'Sliding Window',w:1,ph:1},
+  {lc:'238',name:'Product of Array Except Self',diff:'M',pat:'Two Pointers',w:1,ph:1},
+  {lc:'53',name:'Maximum Subarray',diff:'M',pat:'Sliding Window',w:1,ph:1},
+  {lc:'152',name:'Maximum Product Subarray',diff:'M',pat:'Sliding Window',w:1,ph:1},
+  {lc:'125',name:'Valid Palindrome',diff:'E',pat:'Two Pointers',w:2,ph:1},
+  {lc:'15',name:'3Sum',diff:'M',pat:'Two Pointers',w:2,ph:1},
+  {lc:'11',name:'Container With Most Water',diff:'M',pat:'Two Pointers',w:2,ph:1},
+  {lc:'283',name:'Move Zeroes',diff:'E',pat:'Two Pointers',w:2,ph:1},
+  {lc:'26',name:'Remove Duplicates from Sorted Array',diff:'E',pat:'Two Pointers',w:2,ph:1},
+  {lc:'42',name:'Trapping Rain Water',diff:'H',pat:'Two Pointers',w:2,ph:1},
+  {lc:'3',name:'Longest Substring Without Repeating Characters',diff:'M',pat:'Sliding Window',w:3,ph:1},
+  {lc:'76',name:'Minimum Window Substring',diff:'H',pat:'Sliding Window',w:3,ph:1},
+  {lc:'242',name:'Valid Anagram',diff:'E',pat:'HashMap/Set',w:3,ph:1},
+  {lc:'49',name:'Group Anagrams',diff:'M',pat:'HashMap/Set',w:3,ph:1},
+  {lc:'424',name:'Longest Repeating Character Replacement',diff:'M',pat:'Sliding Window',w:3,ph:1},
+  {lc:'438',name:'Find All Anagrams in a String',diff:'M',pat:'Sliding Window',w:3,ph:1},
+  {lc:'206',name:'Reverse Linked List',diff:'E',pat:'Two Pointers',w:4,ph:2},
+  {lc:'21',name:'Merge Two Sorted Lists',diff:'E',pat:'Two Pointers',w:4,ph:2},
+  {lc:'141',name:'Linked List Cycle',diff:'E',pat:'Fast & Slow Pointer',w:4,ph:2},
+  {lc:'143',name:'Reorder List',diff:'M',pat:'Fast & Slow Pointer',w:4,ph:2},
+  {lc:'19',name:'Remove Nth Node From End of List',diff:'M',pat:'Fast & Slow Pointer',w:4,ph:2},
+  {lc:'146',name:'LRU Cache',diff:'M',pat:'HashMap/Set',w:4,ph:2},
+  {lc:'20',name:'Valid Parentheses',diff:'E',pat:'Monotonic Stack',w:5,ph:2},
+  {lc:'155',name:'Min Stack',diff:'M',pat:'Monotonic Stack',w:5,ph:2},
+  {lc:'150',name:'Evaluate Reverse Polish Notation',diff:'M',pat:'Monotonic Stack',w:5,ph:2},
+  {lc:'739',name:'Daily Temperatures',diff:'M',pat:'Monotonic Stack',w:5,ph:2},
+  {lc:'84',name:'Largest Rectangle in Histogram',diff:'H',pat:'Monotonic Stack',w:5,ph:2},
+  {lc:'239',name:'Sliding Window Maximum',diff:'H',pat:'Monotonic Stack',w:5,ph:2},
+  {lc:'70',name:'Climbing Stairs',diff:'E',pat:'DFS/Backtracking',w:6,ph:2},
+  {lc:'509',name:'Fibonacci Number',diff:'E',pat:'DFS/Backtracking',w:6,ph:2},
+  {lc:'78',name:'Subsets',diff:'M',pat:'DFS/Backtracking',w:6,ph:2},
+  {lc:'46',name:'Permutations',diff:'M',pat:'DFS/Backtracking',w:6,ph:2},
+  {lc:'39',name:'Combination Sum',diff:'M',pat:'DFS/Backtracking',w:6,ph:2},
+  {lc:'79',name:'Word Search',diff:'M',pat:'DFS/Backtracking',w:6,ph:2},
+  {lc:'226',name:'Invert Binary Tree',diff:'E',pat:'Tree Traversal',w:7,ph:3},
+  {lc:'104',name:'Maximum Depth of Binary Tree',diff:'E',pat:'Tree Traversal',w:7,ph:3},
+  {lc:'100',name:'Same Tree',diff:'E',pat:'Tree Traversal',w:7,ph:3},
+  {lc:'572',name:'Subtree of Another Tree',diff:'M',pat:'Tree Traversal',w:7,ph:3},
+  {lc:'235',name:'Lowest Common Ancestor of BST',diff:'M',pat:'Tree Traversal',w:8,ph:3},
+  {lc:'102',name:'Binary Tree Level Order Traversal',diff:'M',pat:'BFS',w:8,ph:3},
+  {lc:'98',name:'Validate Binary Search Tree',diff:'M',pat:'Tree Traversal',w:8,ph:3},
+  {lc:'230',name:'Kth Smallest Element in a BST',diff:'M',pat:'Tree Traversal',w:8,ph:3},
+  {lc:'105',name:'Construct Binary Tree from Preorder and Inorder Traversal',diff:'M',pat:'Tree Traversal',w:8,ph:3},
+  {lc:'124',name:'Binary Tree Maximum Path Sum',diff:'H',pat:'Tree Traversal',w:8,ph:3},
+  {lc:'703',name:'Kth Largest Element in a Stream',diff:'E',pat:'Heap',w:9,ph:3},
+  {lc:'1046',name:'Last Stone Weight',diff:'E',pat:'Heap',w:9,ph:3},
+  {lc:'215',name:'Kth Largest Element in an Array',diff:'M',pat:'Heap',w:9,ph:3},
+  {lc:'973',name:'K Closest Points to Origin',diff:'M',pat:'Heap',w:9,ph:3},
+  {lc:'621',name:'Task Scheduler',diff:'M',pat:'Heap',w:9,ph:3},
+  {lc:'295',name:'Find Median from Data Stream',diff:'H',pat:'Heap',w:9,ph:3},
+  {lc:'200',name:'Number of Islands',diff:'M',pat:'BFS',w:10,ph:3},
+  {lc:'133',name:'Clone Graph',diff:'M',pat:'DFS/Backtracking',w:10,ph:3},
+  {lc:'695',name:'Max Area of Island',diff:'M',pat:'BFS',w:10,ph:3},
+  {lc:'417',name:'Pacific Atlantic Water Flow',diff:'M',pat:'BFS',w:10,ph:3},
+  {lc:'130',name:'Surrounded Regions',diff:'M',pat:'DFS/Backtracking',w:10,ph:3},
+  {lc:'994',name:'Rotting Oranges',diff:'M',pat:'BFS',w:11,ph:3},
+  {lc:'207',name:'Course Schedule',diff:'M',pat:'Graph',w:11,ph:3},
+  {lc:'210',name:'Course Schedule II',diff:'M',pat:'Graph',w:11,ph:3},
+  {lc:'684',name:'Redundant Connection',diff:'M',pat:'Graph',w:11,ph:3},
+  {lc:'323',name:'Number of Connected Components in Undirected Graph',diff:'M',pat:'Graph',w:11,ph:3},
+  {lc:'704',name:'Binary Search',diff:'E',pat:'Binary Search',w:12,ph:4},
+  {lc:'74',name:'Search a 2D Matrix',diff:'M',pat:'Binary Search',w:12,ph:4},
+  {lc:'875',name:'Koko Eating Bananas',diff:'M',pat:'Binary Search',w:12,ph:4},
+  {lc:'153',name:'Find Minimum in Rotated Sorted Array',diff:'M',pat:'Binary Search',w:12,ph:4},
+  {lc:'33',name:'Search in Rotated Sorted Array',diff:'M',pat:'Binary Search',w:12,ph:4},
+  {lc:'4',name:'Median of Two Sorted Arrays',diff:'H',pat:'Binary Search',w:12,ph:4},
+  {lc:'198',name:'House Robber',diff:'M',pat:'Dynamic Programming',w:13,ph:4},
+  {lc:'213',name:'House Robber II',diff:'M',pat:'Dynamic Programming',w:13,ph:4},
+  {lc:'5',name:'Longest Palindromic Substring',diff:'M',pat:'Dynamic Programming',w:13,ph:4},
+  {lc:'322',name:'Coin Change',diff:'M',pat:'Dynamic Programming',w:13,ph:4},
+  {lc:'1143',name:'Longest Common Subsequence',diff:'M',pat:'Dynamic Programming',w:13,ph:4},
+  {lc:'139',name:'Word Break',diff:'M',pat:'Dynamic Programming',w:13,ph:4},
+  {lc:'55',name:'Jump Game',diff:'M',pat:'Greedy',w:14,ph:4},
+  {lc:'45',name:'Jump Game II',diff:'M',pat:'Greedy',w:14,ph:4},
+  {lc:'134',name:'Gas Station',diff:'M',pat:'Greedy',w:14,ph:4},
+  {lc:'208',name:'Implement Trie (Prefix Tree)',diff:'M',pat:'Trie',w:14,ph:4},
+  {lc:'212',name:'Word Search II',diff:'H',pat:'Trie',w:14,ph:4},
+];
+
+let rows = JSON.parse(localStorage.getItem('dsa_rows')||'[]');
+if(rows.length===0){
+  rows = PROBS.map((p,i)=>({id:i+1,lc:p.lc,name:p.name,diff:p.diff,pat:p.pat,w:p.w,ph:p.ph,date:'',time:'',notes:'',resolve:'No'}));
+  save();
+}
+
+let activeWeek = 'all';
+
+function save(){ localStorage.setItem('dsa_rows', JSON.stringify(rows)); }
+
+function setWeek(w, btn){
+  activeWeek = w;
+  document.querySelectorAll('.wpill').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  render();
+}
+
+function lcSlug(n){ return (n||'').toLowerCase().replace(/[^a-z0-9\s]/g,'').trim().replace(/\s+/g,'-')||'#'; }
+
+const PH_LABEL = ['','Phase 1','Phase 2','Phase 3','Phase 4'];
+const DIFF_LABEL = {E:'Easy',M:'Medium',H:'Hard'};
+const RES_LABEL = {No:'— Not yet', Pending:'⏳ Pending', Yes:'✓ Re-solved'};
+const RES_CYCLE = {No:'Pending',Pending:'Yes',Yes:'No'};
+
+function render(){
+  const q = document.getElementById('search').value.toLowerCase();
+  const fd = document.getElementById('f-diff').value;
+  const fr = document.getElementById('f-res').value;
+
+  const filtered = rows.filter(r=>{
+    if(activeWeek !== 'all' && r.w != activeWeek) return false;
+    if(fd && r.diff !== fd) return false;
+    if(fr && r.resolve !== fr) return false;
+    if(q && !`${r.lc} ${r.name} ${r.pat} ${r.notes}`.toLowerCase().includes(q)) return false;
+    return true;
+  });
+
+  const tbody = document.getElementById('tbody');
+  if(filtered.length === 0){
+    tbody.innerHTML = `<tr><td colspan="11" class="empty">No problems match your filter.</td></tr>`;
+  } else {
+    tbody.innerHTML = filtered.map((r,i)=>`
+      <tr id="row-${r.id}">
+        <td style="color:var(--sub);font-size:11px;width:28px">${i+1}</td>
+        <td style="width:90px;white-space:nowrap">
+          <span class="badge b-ph${r.ph}" style="font-size:10px">${PH_LABEL[r.ph]}</span>
+          <div style="font-size:11px;color:var(--sub);margin-top:3px">Week ${r.w}</div>
+        </td>
+        <td style="width:52px"><a class="lc-link" href="https://leetcode.com/problems/${lcSlug(r.name)}/" target="_blank">#${r.lc||'?'}</a></td>
+        <td style="min-width:160px"><input value="${r.name||''}" placeholder="Name" onchange="upd(${r.id},'name',this.value)"></td>
+        <td style="width:80px">
+          <span class="badge b-${r.diff||'M'}">${DIFF_LABEL[r.diff]||r.diff||''}</span>
+        </td>
+        <td style="width:110px"><input type="date" value="${r.date||''}" onchange="upd(${r.id},'date',this.value)"></td>
+        <td style="width:76px"><input type="number" value="${r.time||''}" placeholder="min" min="1" max="120" onchange="upd(${r.id},'time',this.value)"></td>
+        <td style="min-width:130px">
+          <div style="font-size:11px;color:var(--sub);margin-bottom:2px">${r.pat||''}</div>
+          <span class="pat-tag">${(r.pat||'Other').split('/')[0]}</span>
+        </td>
+        <td style="min-width:150px"><input value="${r.notes||''}" placeholder="Key insight..." onchange="upd(${r.id},'notes',this.value)"></td>
+        <td style="width:110px"><span class="rbadge r-${r.resolve||'No'}" onclick="cycleRes(${r.id})">${RES_LABEL[r.resolve||'No']}</span></td>
+        <td style="width:40px"><button class="del" id="del-${r.id}" onclick="del(${r.id})">×</button></td>
+      </tr>
+    `).join('');
+  }
+  updateStats();
+}
+
+function upd(id, field, val){
+  const r = rows.find(x=>x.id===id);
+  if(r){ r[field]=val; save(); updateStats(); }
+}
+
+function cycleRes(id){
+  const r = rows.find(x=>x.id===id);
+  if(r){ r.resolve = RES_CYCLE[r.resolve]; save(); render(); }
+}
+
+function del(id){
+  const btn = document.getElementById('del-'+id);
+  const row = document.getElementById('row-'+id);
+  if(!btn || !row) return;
+  if(btn.dataset.ask === '1'){
+    rows = rows.filter(x=>x.id!==id);
+    save(); render();
+    return;
+  }
+  btn.dataset.ask = '1';
+  btn.textContent = 'Delete?';
+  btn.classList.add('ask');
+  row.classList.add('confirming');
+  setTimeout(()=>{
+    if(btn.dataset.ask==='1'){
+      btn.dataset.ask='0'; btn.textContent='×'; btn.classList.remove('ask');
+      if(row) row.classList.remove('confirming');
+    }
+  },3000);
+}
+
+function updateStats(){
+  const total = rows.length;
+  const solved = rows.filter(r=>r.date && r.date!=='').length;
+  const pct = total ? Math.round(solved/total*100) : 0;
+  document.getElementById('s-total').textContent = solved+'/'+total;
+  document.getElementById('s-easy').textContent = rows.filter(r=>r.diff==='E').length;
+  document.getElementById('s-med').textContent = rows.filter(r=>r.diff==='M').length;
+  document.getElementById('s-hard').textContent = rows.filter(r=>r.diff==='H').length;
+  document.getElementById('s-re').textContent = rows.filter(r=>r.resolve==='Yes').length;
+  document.getElementById('prog-bar').style.width = pct+'%';
+  document.getElementById('prog-txt').textContent = `${solved} / ${total} solved`;
+  document.getElementById('prog-pct').textContent = pct+'%';
+}
+
+function openModal(){
+  const sel = document.getElementById('m-week');
+  sel.value = (activeWeek !== 'all') ? activeWeek : '1';
+  document.getElementById('m-date').value = new Date().toISOString().split('T')[0];
+  document.getElementById('m-lc').value = '';
+  document.getElementById('m-name').value = '';
+  document.getElementById('m-time').value = '';
+  document.getElementById('m-notes').value = '';
+  document.getElementById('modal').classList.add('open');
+  setTimeout(()=>document.getElementById('m-lc').focus(), 100);
+}
+
+function closeModal(){ document.getElementById('modal').classList.remove('open'); }
+
+function saveModal(){
+  const w = parseInt(document.getElementById('m-week').value);
+  const ph = w<=3?1:w<=6?2:w<=11?3:4;
+  const r = {
+    id: Date.now(),
+    lc: document.getElementById('m-lc').value.trim(),
+    name: document.getElementById('m-name').value.trim() || 'Untitled',
+    diff: document.getElementById('m-diff').value,
+    pat: document.getElementById('m-pat').value,
+    w, ph,
+    date: document.getElementById('m-date').value,
+    time: document.getElementById('m-time').value,
+    notes: document.getElementById('m-notes').value.trim(),
+    resolve: 'No'
+  };
+  rows.push(r);
+  save();
+  closeModal();
+  // switch to that week
+  activeWeek = w;
+  document.querySelectorAll('.wpill').forEach(b=>{
+    const txt = b.textContent.trim();
+    b.classList.toggle('active', txt === String(w) || (txt==='All' && w==='all'));
+  });
+  render();
+}
+
+document.getElementById('modal').addEventListener('click', e=>{ if(e.target===document.getElementById('modal')) closeModal(); });
+document.addEventListener('keydown', e=>{ if(e.key==='Escape') closeModal(); });
+
+function exportCSV(){
+  const h = ['#','Week','Phase','LC','Problem','Difficulty','Date','Time(min)','Pattern','Notes','Re-solve'];
+  const body = rows.map((r,i)=>[i+1,r.w,r.ph,r.lc,`"${r.name}"`,DIFF_LABEL[r.diff],r.date,r.time,r.pat,`"${r.notes}"`,r.resolve].join(','));
+  const blob = new Blob([[h.join(','),...body].join('\n')],{type:'text/csv'});
+  const a = document.createElement('a'); a.href=URL.createObjectURL(blob); a.download='dsa_tracker.csv'; a.click();
+}
+
+render();
+</script>
+</body>
+</html>
